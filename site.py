@@ -2,7 +2,7 @@ import hmac
 import streamlit as st
 
 st.set_page_config(
-    page_title="Gestão de Bancos",
+    page_title="PRICING",
     page_icon="🏦",
     layout="centered",
     initial_sidebar_state="collapsed",
