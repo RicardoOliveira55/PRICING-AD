@@ -191,3 +191,62 @@ texto_botao = "🌙 Tema Escuro" if st.session_state.tema_claro else "☀️ Tem
 if st.button(texto_botao):
     st.session_state.tema_claro = not st.session_state.tema_claro
     st.rerun()
+    
+import hmac
+import streamlit as st
+
+if "logado" not in st.session_state:
+    st.session_state.logado = False
+if "usuario_atual" not in st.session_state:
+    st.session_state.usuario_atual = None
+
+
+def verificar_credenciais(usuario_digitado: str, senha_digitada: str) -> bool:
+    usuarios = st.secrets.get("usuarios", {})
+    senha_correta = usuarios.get(usuario_digitado)
+    if not senha_correta:
+        return False
+    return hmac.compare_digest(str(senha_digitada), str(senha_correta))
+
+
+def tela_login():
+    # Aqui entra o seu layout / CSS da tela PRICING
+    st.markdown(
+        '<div class="main-title">PRICING</div>'
+        '<div class="sub-title">Introduza as suas credenciais para aceder ao painel executivo</div>',
+        unsafe_allow_html=True,
+    )
+
+    with st.form("login_form", clear_on_submit=False):
+        usuario = st.text_input("Utilizador", placeholder="Digite o seu utilizador").strip()
+        senha = st.text_input("Palavra-passe", type="password", placeholder="Digite a sua senha")
+        entrar = st.form_submit_button("Entrar")
+
+        if entrar:
+            if verificar_credenciais(usuario, senha):
+                st.session_state.logado = True
+                st.session_state.usuario_atual = usuario
+                st.rerun()
+            else:
+                st.error("Utilizador ou palavra-passe inválidos.")
+
+
+def painel_principal():
+    col1, col2 = st.columns([6, 1])
+    with col1:
+        st.title("Painel de Pricing")
+        st.caption(f"Sessão ativa: {st.session_state.usuario_atual}")
+    with col2:
+        if st.button("Sair"):
+            st.session_state.logado = False
+            st.session_state.usuario_atual = None
+            st.rerun()
+
+    # Coloque aqui as tabelas, cálculos, filtros ou gráficos do sistema
+    st.write("Conteúdo protegido carregado com sucesso.")
+
+
+if not st.session_state.logado:
+    tela_login()
+else:
+    painel_principal()
